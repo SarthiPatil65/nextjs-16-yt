@@ -24,6 +24,7 @@ import { Loader2 } from "lucide-react";
 
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import z from "zod";
 
 export default function CreateRoute() {
@@ -40,9 +41,10 @@ export default function CreateRoute() {
 
   function onSubmit(values: z.infer<typeof postSchema>) {
     startTransition(async () => {
-      console.log("hey this runs on the client side");
-
-      await createBlogAction(values);
+      const result = await createBlogAction(values);
+      if (result?.error) {
+        toast.error(result.error);
+      }
     });
   }
   return (

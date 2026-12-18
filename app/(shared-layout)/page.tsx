@@ -25,7 +25,9 @@ export default function Home() {
           </p>
           <div className="flex items-center justify-center gap-4 pt-4">
             <Button asChild size="lg" className="rounded-full px-8">
-              <Link href="/blog">Start Reading</Link>
+              <Link href="/blog" prefetch={false}>
+                Start Reading
+              </Link>
             </Button>
             <Button
               asChild
@@ -33,7 +35,9 @@ export default function Home() {
               size="lg"
               className="rounded-full px-8"
             >
-              <Link href="/create">Write a Post</Link>
+              <Link href="/create" prefetch={false}>
+                Write a Post
+              </Link>
             </Button>
           </div>
         </div>
@@ -85,6 +89,7 @@ export default function Home() {
             <CardFooter>
               <Link
                 href="/blog"
+                prefetch={false}
                 className={buttonVariants({
                   variant: "outline",
                   className: "w-full",
@@ -112,6 +117,7 @@ export default function Home() {
             <CardFooter>
               <Link
                 href="/create"
+                prefetch={false}
                 className={buttonVariants({
                   variant: "outline",
                   className: "w-full",
