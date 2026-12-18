@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
         port: "",
       },
       {
+        hostname: "posh-mandrill-411.convex.cloud",
+        protocol: "https",
+        port: "",
+      },
+      {
         hostname: "127.0.0.1",
         port: "3210",
         protocol: "http",
