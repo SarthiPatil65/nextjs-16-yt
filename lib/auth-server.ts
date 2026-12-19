@@ -1,6 +1,7 @@
-import { createAuth } from "@/convex/auth";
 import { getToken as getTokenNextjs } from "@convex-dev/better-auth/nextjs";
 
-export const getToken = () => {
+import { createAuth } from "@/convex/auth";
+
+export function getToken() {
   return getTokenNextjs(createAuth);
-};
+}
