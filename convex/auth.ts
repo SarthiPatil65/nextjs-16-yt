@@ -23,6 +23,10 @@ export function createAuth(ctx: GenericCtx<DataModel>, { optionsOnly } = { optio
       disabled: optionsOnly,
     },
     baseURL: siteUrl,
+    trustedOrigins: [
+      siteUrl,
+      "https://*-sarthi19.vercel.app",
+    ],
     database: authComponent.adapter(ctx),
     // Configure simple, non-verified email/password to get started
     emailAndPassword: {
