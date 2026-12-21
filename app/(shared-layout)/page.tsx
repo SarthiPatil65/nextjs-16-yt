@@ -1,3 +1,6 @@
+import { BookOpen, HomeIcon, PenTool } from "lucide-react";
+import Link from "next/link";
+
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -7,8 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { BookOpen, HomeIcon, PenTool } from "lucide-react";
-import Link from "next/link";
 
 export default function Home() {
   return (

@@ -45,3 +45,11 @@ next-env.d.ts
 *.sqlite3
 *.sqlite-wal
 *.sqlite-shm
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

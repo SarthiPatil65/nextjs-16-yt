@@ -1,29 +1,32 @@
-import { buttonVariants } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { CommentSection } from "@/components/web/CommentSection";
-import { PostPresence } from "@/components/web/PostPresence";
-import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
-import { getToken } from "@/lib/auth-server";
+import type { Metadata } from "next";
+
 import { fetchQuery, preloadQuery } from "convex/nextjs";
 import { ArrowLeft } from "lucide-react";
-import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-interface PostIdRouteProps {
+import type { Id } from "@/convex/_generated/dataModel";
+
+import { buttonVariants } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { CommentSection } from "@/components/web/comment-section";
+import { PostPresence } from "@/components/web/post-presence";
+import { api } from "@/convex/_generated/api";
+import { getToken } from "@/lib/auth-server";
+
+type PostIdRouteProps = {
   params: Promise<{
     postId: Id<"posts">;
   }>;
-}
+};
 
 export async function generateMetadata({
   params,
 }: PostIdRouteProps): Promise<Metadata> {
   const { postId } = await params;
 
-  const post = await fetchQuery(api.posts.getPostById, { postId: postId });
+  const post = await fetchQuery(api.posts.getPostById, { postId });
 
   if (!post) {
     return {
@@ -34,7 +37,9 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.body,
-    authors: [{ name: "Jan marshal" }],
+    authors: [
+      { name: "Jan marshal" },
+    ],
   };
 }
 
@@ -44,9 +49,9 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
   const token = await getToken();
 
   const [post, preloadedComments, userId] = await Promise.all([
-    await fetchQuery(api.posts.getPostById, { postId: postId }),
+    await fetchQuery(api.posts.getPostById, { postId }),
     await preloadQuery(api.comments.getCommentsByPostId, {
-      postId: postId,
+      postId,
     }),
     await fetchQuery(api.presence.getUserId, {}, { token }),
   ]);
@@ -78,8 +83,8 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
       <div className="relative w-full h-[400px] mb-8 rounded-xl overflow-hidden shadow-sm">
         <Image
           src={
-            post.imageUrl ??
-            "https://images.unsplash.com/photo-1761019646782-4bc46ba43fe9?q=80&w=1631&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            post.imageUrl
+            ?? "https://images.unsplash.com/photo-1761019646782-4bc46ba43fe9?q=80&w=1631&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
           }
           alt={post.title}
           fill
@@ -94,7 +99,8 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
 
         <div className="flex items-center gap-2">
           <p className="text-sm text-muted-foreground">
-            Posted on:{" "}
+            Posted on:
+            {" "}
             {new Date(post._creationTime).toLocaleDateString("en-US")}
           </p>
           {userId && <PostPresence roomId={post._id} userId={userId} />}

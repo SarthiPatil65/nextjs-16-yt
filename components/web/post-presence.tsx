@@ -1,14 +1,16 @@
 "use client";
 
-import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
-import usePresence from "@convex-dev/presence/react";
 import FacePile from "@convex-dev/presence/facepile";
+import usePresence from "@convex-dev/presence/react";
 
-interface iAppProps {
+import type { Id } from "@/convex/_generated/dataModel";
+
+import { api } from "@/convex/_generated/api";
+
+type iAppProps = {
   roomId: Id<"posts">;
   userId: string;
-}
+};
 
 export function PostPresence({ roomId, userId }: iAppProps) {
   const presenceState = usePresence(api.presence, roomId, userId);

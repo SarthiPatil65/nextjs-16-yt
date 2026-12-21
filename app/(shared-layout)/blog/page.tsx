@@ -1,20 +1,23 @@
-/* eslint-disable @next/next/no-img-element */
-import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { api } from "@/convex/_generated/api";
+import type { Metadata } from "next";
+
 import { fetchQuery } from "convex/nextjs";
-import { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { api } from "@/convex/_generated/api";
+
 export const metadata: Metadata = {
   title: "Blog | Next.js 16 Tutorial",
   description: "Read our latest articles and insights.",
   category: "Web development",
-  authors: [{ name: "Jan marshal" }],
+  authors: [
+    { name: "Jan marshal" },
+  ],
 };
 
 export default function BlogPage() {
@@ -44,13 +47,13 @@ async function LoadBlogList() {
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {data?.map((post) => (
+      {data?.map(post => (
         <Card key={post._id} className="pt-0">
           <div className="relative h-48 w-full overflow-hidden">
             <Image
               src={
-                post.imageUrl ??
-                "https://images.unsplash.com/photo-1761019646782-4bc46ba43fe9?q=80&w=1631&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                post.imageUrl
+                ?? "https://images.unsplash.com/photo-1761019646782-4bc46ba43fe9?q=80&w=1631&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
               }
               alt="image"
               fill
@@ -85,7 +88,7 @@ async function LoadBlogList() {
 function SkeletonLoadingUi() {
   return (
     <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-3">
-      {[...Array(3)].map((_, i) => (
+      {Array.from({ length: 3 }).map((_, i) => (
         <div className="flex flex-col space-y-3" key={i}>
           <Skeleton className="h-48 w-full rounded-xl" />
           <div className="space-y-2 flex flex-col">
