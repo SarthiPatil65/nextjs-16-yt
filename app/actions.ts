@@ -2,12 +2,14 @@
 
 import type z from "zod";
 
-import { fetchMutation } from "convex/nextjs";
+import { fetchMutation, fetchQuery } from "convex/nextjs";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/convex/_generated/api";
 import { getToken } from "@/lib/auth-server";
+import { optimizeImageToAvif } from "@/lib/image-optimizer";
+import { uploadImageToRustfs } from "@/lib/rustfs";
 
 import { postSchema } from "./schemas/blog";
 
@@ -16,47 +18,83 @@ export async function createBlogAction(values: z.infer<typeof postSchema>) {
     const parsed = postSchema.safeParse(values);
 
     if (!parsed.success) {
-      throw new Error("something went wrong");
+      return {
+        error: "Please fill in a valid title, content, and image.",
+      };
     }
 
     const token = await getToken();
-    const imageUrl = await fetchMutation(
-      api.posts.generateImageUploadUrl,
+    if (!token) {
+      return {
+        error: "You must be logged in to create a post.",
+      };
+    }
+
+    const profile = await fetchQuery(
+      api.users.getCurrentProfile,
       {},
       { token },
     );
 
-    const uploadResult = await fetch(imageUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": parsed.data.image.type,
-      },
-      body: parsed.data.image,
-    });
-
-    if (!uploadResult.ok) {
+    if (!profile || !profile.permissions.isActive) {
       return {
-        error: "Failed to upload image",
+        error: "Your account is not active.",
       };
     }
 
-    const { storageId } = await uploadResult.json();
+    if (!profile.permissions.canUploadBlogs) {
+      return {
+        error: "Blog upload permission is disabled by the administrator.",
+      };
+    }
+
+    const maxBytes = profile.settings.maxImageUploadSizeBytes;
+    const rawBuffer = Buffer.from(await parsed.data.image.arrayBuffer());
+    const optimized = await optimizeImageToAvif(rawBuffer, {
+      maxWidth: profile.settings.maxImageWidth,
+      maxHeight: profile.settings.maxImageHeight,
+      avifQuality: profile.settings.avifQuality,
+      maxInputSizeBytes: maxBytes,
+    });
+
+    const rustfsResult = await uploadImageToRustfs({
+      buffer: optimized.buffer,
+      contentType: optimized.contentType,
+      metadata: {
+        "uploaded-by": profile.userId,
+        "optimized-format": "avif",
+      },
+    });
+
     await fetchMutation(
       api.posts.createPost,
       {
         body: parsed.data.content,
         title: parsed.data.title,
-        imageStorageId: storageId,
+        imageKey: rustfsResult.key,
+        imageUrl: rustfsResult.url,
+        imageFormat: optimized.format,
+        imageSizeBytes: optimized.sizeBytes,
+        imageWidth: optimized.width,
+        imageHeight: optimized.height,
+        storageProvider: "rustfs",
       },
       { token },
     );
   }
-  catch {
+  catch (error) {
     return {
-      error: "Failed to create post",
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to create post",
     };
   }
 
   updateTag("blog");
   return redirect("/blog");
+}
+
+export async function revalidateBlogCacheAction() {
+  updateTag("blog");
 }

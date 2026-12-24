@@ -4,18 +4,35 @@ import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse } from "next/server";
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Keep dedicated login and account request pages publicly accessible
+  if (
+    pathname === "/admin/login"
+    || pathname === "/user/login"
+    || pathname === "/user/request"
+  ) {
+    return NextResponse.next();
+  }
+
   const sessionCookie = getSessionCookie(request);
 
-  // THIS IS NOT SECURE!
-  // This is the recommended approach to optimistically redirect users
-  // We recommend handling auth checks in each page/route
   if (!sessionCookie) {
-    return NextResponse.redirect(new URL("/auth/login", request.url));
+    const redirectPath = pathname.startsWith("/admin")
+      ? "/admin/login"
+      : "/user/login";
+    return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/blog", "/create"], // Specify the routes the proxy applies to
+  matcher: [
+    "/create",
+    "/my-blogs",
+    "/account",
+    "/admin",
+    "/admin/:path*",
+  ],
 };

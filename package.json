@@ -7,9 +7,16 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "biome:check": "biome check .",
+    "biome:format": "biome format --write .",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "check": "pnpm typecheck && pnpm biome:check && pnpm lint",
     "prepare": "husky"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1196.0",
     "@convex-dev/better-auth": "^0.9.7",
     "@convex-dev/presence": "^0.3.0",
     "@hookform/resolvers": "^5.2.2",
@@ -28,12 +35,16 @@
     "react": "19.2.1",
     "react-dom": "19.2.1",
     "react-hook-form": "^7.66.1",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.4.0",
     "zod": "^4.1.13"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
+    "@biomejs/biome": "^2.6.12",
+    "@convex-dev/eslint-plugin": "^6.0.1",
+    "@eslint-react/eslint-plugin": "^5.30.9",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
@@ -42,6 +53,10 @@
     "eslint": "^9",
     "eslint-config-next": "16.0.7",
     "eslint-plugin-format": "^2.0.1",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "eslint-plugin-tailwindcss": "^4.4.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "tailwindcss": "^4",
@@ -52,5 +67,4 @@
   "lint-staged": {
     "*": "pnpm lint"
   }
-
 }

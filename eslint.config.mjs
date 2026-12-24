@@ -2,10 +2,13 @@
 // pnpm dlx @antfu/eslint-config@latest
 
 import antfu from "@antfu/eslint-config";
+import convexPlugin from "@convex-dev/eslint-plugin";
+import tailwindcss from "eslint-plugin-tailwindcss";
 
 export default antfu({
   type: "app",
   typescript: true,
+  react: true,
   formatters: true,
   ignores: [
     ".convex/**",
@@ -25,6 +28,7 @@ export default antfu({
     "no-console": ["warn"],
     "antfu/no-top-level-await": ["off"],
     "node/prefer-global/process": ["off"],
+    "node/prefer-global/buffer": ["off"],
     "node/no-process-env": ["off"],
     "perfectionist/sort-imports": [
       "error",
@@ -38,7 +42,7 @@ export default antfu({
       "error",
       {
         case: "kebabCase",
-        ignore: ["README.md"],
+        ignore: ["README.md", "accountRequests.ts", "loginRequests.ts"],
       },
     ],
   },
@@ -47,9 +51,28 @@ export default antfu({
   rules: {
     "unicorn/filename-case": "off",
   },
-}, {
+}, ...convexPlugin.configs.recommended, tailwindcss.configs.recommended, {
   files: ["**/*.md/**"],
   rules: {
     "no-console": "off",
+    "react/rules-of-hooks": "off",
+    "@convex-dev/explicit-table-ids": "off",
+  },
+}, {
+  files: ["app/**", "components/ui/**"],
+  rules: {
+    "react-refresh/only-export-components": "off",
+  },
+}, {
+  files: ["convex/**"],
+  rules: {
+    "@convex-dev/no-process-env": "off",
+    "@convex-dev/explicit-table-ids": "off",
+  },
+}, {
+  settings: {
+    tailwindcss: {
+      cssConfigPath: "app/globals.css",
+    },
   },
 });

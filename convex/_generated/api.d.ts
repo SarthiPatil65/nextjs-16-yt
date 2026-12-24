@@ -8,11 +8,16 @@
  * @module
  */
 
+import type * as accountRequests from "../accountRequests.js";
 import type * as auth from "../auth.js";
 import type * as comments from "../comments.js";
 import type * as http from "../http.js";
+import type * as loginRequests from "../loginRequests.js";
 import type * as posts from "../posts.js";
 import type * as presence from "../presence.js";
+import type * as rbac from "../rbac.js";
+import type * as settings from "../settings.js";
+import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -21,11 +26,16 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  accountRequests: typeof accountRequests;
   auth: typeof auth;
   comments: typeof comments;
   http: typeof http;
+  loginRequests: typeof loginRequests;
   posts: typeof posts;
   presence: typeof presence;
+  rbac: typeof rbac;
+  settings: typeof settings;
+  users: typeof users;
 }>;
 
 /**

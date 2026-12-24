@@ -1,7 +1,7 @@
-import { ConvexError, v } from "convex/values";
+import { v } from "convex/values";
 
 import { mutation, query } from "./_generated/server";
-import { authComponent } from "./auth";
+import { ensureUserProfile, requireActiveProfile } from "./rbac";
 
 export const getCommentsByPostId = query({
   args: {
@@ -10,7 +10,7 @@ export const getCommentsByPostId = query({
   handler: async (ctx, args) => {
     const data = await ctx.db
       .query("comments")
-      .filter(q => q.eq(q.field("postId"), args.postId))
+      .withIndex("by_post", q => q.eq("postId", args.postId))
       .order("desc")
       .collect();
 
@@ -24,17 +24,18 @@ export const createComment = mutation({
     postId: v.id("posts"),
   },
   handler: async (ctx, args) => {
-    const user = await authComponent.safeGetAuthUser(ctx);
-
-    if (!user) {
-      throw new ConvexError("Not authenticated");
-    }
+    const { authUser } = await requireActiveProfile(ctx);
+    const profile = await ensureUserProfile(ctx, {
+      _id: authUser._id,
+      email: authUser.email,
+      name: authUser.name,
+    });
 
     return await ctx.db.insert("comments", {
       postId: args.postId,
       body: args.body,
-      authorId: user._id,
-      authorName: user.name,
+      authorId: authUser._id,
+      authorName: profile.name,
     });
   },
 });
